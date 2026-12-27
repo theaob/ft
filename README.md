@@ -70,8 +70,9 @@ npm run e2e     # browser to browser through a simulated camera; needs Playwrigh
 
 - **Site:** in the repository's settings, under Pages, set the source to GitHub
   Actions. Every push to `main` then deploys.
-- **Release:** set the version in `package.json` and push a matching tag, such as
-  `v1.0.1`.
+- **Release:** set the version in `package.json`, then push a matching tag such as
+  `v1.0.1`, or publish a release with that tag on GitHub. The files are attached
+  once the tests pass.
 - **APK signing:** Android only installs an update signed with the same key as
   the installed app. Without a key of your own, each release is signed with a
   throwaway one and the old app must be uninstalled first. To fix that, create a

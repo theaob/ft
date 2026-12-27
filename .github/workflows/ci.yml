@@ -124,5 +124,7 @@ jobs:
 
           Transfers are not encrypted: anyone who can film the sending screen can rebuild the files.
           EOF
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "ft $GITHUB_REF_NAME" --notes-file notes.md \
-            ft-publisher.html ft-receiver.apk SHA256SUMS
+          # It already exists when the tag was made by drafting a release on GitHub.
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "ft $GITHUB_REF_NAME" --notes-file notes.md
+          gh release upload "$GITHUB_REF_NAME" --clobber ft-publisher.html ft-receiver.apk SHA256SUMS
