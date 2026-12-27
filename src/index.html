@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>{{TITLE}}</title>
+<meta name="description" content="Send files across an air gap with a screen and a camera.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Cpath fill='%23fff' d='M0 0h9v9H0z'/%3E%3Cpath d='M1 1h7v7H1z'/%3E%3Cpath fill='%23fff' d='M2 2h5v5H2z'/%3E%3Cpath fill='%23d9480f' d='M3 3h3v3H3z'/%3E%3C/svg%3E">
+<style>{{CSS}}</style>
+</head>
+<body>
+<header>
+  <h1>ft</h1>
+  <!--web-->
+  <nav aria-label="Mode">
+    <a href="#receive" id="tab-receive">Receive</a>
+    <a href="#send" id="tab-send">Send</a>
+  </nav>
+  <!--/web-->
+</header>
+
+<main>
+  <p id="old">ft needs JavaScript and a browser from 2023 or later (Chrome or Android WebView 97, Firefox 113, Safari 16.4).</p>
+
+  <!--receive-->
+  <section id="receive" aria-label="Receive" hidden>
+    <div id="rx-intro">
+      <p class="lead">Point this camera at the sending screen to pick up the file.</p>
+      <button id="rx-start" class="primary">Start camera</button>
+    </div>
+
+    <div id="rx-live" hidden>
+      <div class="finder"><video id="rx-video" playsinline muted autoplay></video></div>
+      <p id="rx-hint" class="hint" role="status"></p>
+      <div class="row">
+        <label id="rx-camera-label" hidden>Camera <select id="rx-camera"></select></label>
+        <button id="rx-stop">Stop camera</button>
+      </div>
+    </div>
+
+    <p id="rx-error" class="error" role="alert" hidden></p>
+
+    <div id="rx-progress" hidden>
+      <div class="figures">
+        <strong id="rx-percent"></strong>
+        <span id="rx-detail"></span>
+      </div>
+      <canvas id="rx-map" role="img" aria-label="Map of received blocks"></canvas>
+    </div>
+
+    <div id="rx-done" hidden>
+      <h2 id="rx-done-title" tabindex="-1"></h2>
+      <p id="rx-done-detail" class="hint"></p>
+      <ul id="rx-files" class="files"></ul>
+      <button id="rx-again">Receive another</button>
+    </div>
+  </section>
+  <!--/receive-->
+
+  <!--send-->
+  <section id="send" aria-label="Send" hidden>
+    <div id="tx-pick">
+      <label class="drop" id="tx-drop">
+        <input type="file" id="tx-input" multiple>
+        <strong>Choose files</strong>
+        <span>or drop them here</span>
+      </label>
+      <p class="hint">Files stay in this tab and leave only as QR codes on this screen. Anyone who can film the screen can read them.</p>
+      <p id="tx-error" class="error" role="alert" hidden></p>
+    </div>
+
+    <div id="tx-live" hidden>
+      <div id="tx-stage"><canvas id="tx-canvas" role="img" aria-label="Animated QR code carrying the files"></canvas></div>
+      <p id="tx-status" class="figures"></p>
+      <div class="row">
+        <button id="tx-pause">Pause</button>
+        <button id="tx-full">Full screen</button>
+        <button id="tx-stop">Send something else</button>
+      </div>
+      <p id="tx-hint" class="hint"></p>
+      <div class="controls">
+        <label>Speed <output id="tx-fps-out"></output><input type="range" id="tx-fps"></label>
+        <label>Density <output id="tx-density-out"></output><input type="range" id="tx-density"></label>
+        <label>Codes at once <output id="tx-codes-out"></output><input type="range" id="tx-codes"></label>
+      </div>
+      <p class="hint">If the receiver struggles, lower the density first, then the speed. Changing the density makes the receiver start over; speed and codes at once can change midway.</p>
+      <ul id="tx-files" class="files"></ul>
+    </div>
+  </section>
+  <!--/send-->
+</main>
+
+<footer>
+  <!--web-->
+  <p id="offline" hidden><a href="./index.html" download="ft.html">Download this page</a> to run it on a machine with no network. It is one file and does both sending and receiving.</p>
+  <!--/web-->
+  <p><a href="https://github.com/theaob/ft" rel="noreferrer">Source</a></p>
+</footer>
+
+<script>{{JS}}</script>
+</body>
+</html>
