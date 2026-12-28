@@ -101,13 +101,22 @@ try {
       seconds: 8,
       effect: 'transform: rotate(1deg) scale(.95); filter: blur(.7px) contrast(.8);',
     }),
+    // The filters bleed each primary colour into the others, as a camera does.
     transfer({
-      name: 'fastest',
-      preset: '#tx-fastest',
+      name: 'color',
+      preset: '#tx-color-fast',
       viewport: { width: 1920, height: 1080 },
       size: 150_000,
       seconds: 8,
-      effect: 'transform: rotate(1deg) scale(.95); filter: blur(.7px) contrast(.8);',
+      effect: 'transform: rotate(-2deg) scale(.95); filter: blur(1px) saturate(.6) hue-rotate(12deg) contrast(.8);',
+    }),
+    transfer({
+      name: 'color-max',
+      preset: '#tx-color-max',
+      viewport: { width: 1920, height: 1080 },
+      size: 200_000,
+      seconds: 8,
+      effect: 'transform: rotate(1deg) scale(.95); filter: blur(.7px) saturate(.7) hue-rotate(-10deg) contrast(.8);',
     }),
   ]);
 } finally {

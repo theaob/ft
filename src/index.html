@@ -83,14 +83,16 @@
       <div class="presets" role="group" aria-label="Speed preset">
         <button id="tx-steady">Steady <small></small></button>
         <button id="tx-fast">Fast <small></small></button>
-        <button id="tx-fastest">Fastest <small></small></button>
+        <button id="tx-color-fast">Color <small></small></button>
+        <button id="tx-color-max">Color max <small></small></button>
       </div>
       <div class="controls">
         <label>Speed <output id="tx-fps-out"></output><input type="range" id="tx-fps"></label>
         <label>Density <output id="tx-density-out"></output><input type="range" id="tx-density"></label>
         <label>Codes at once <output id="tx-codes-out"></output><input type="range" id="tx-codes"></label>
+        <label class="check"><input type="checkbox" id="tx-color"> Color: three codes in one</label>
       </div>
-      <p class="hint">The faster presets need full screen, a camera held straight and close, and sharp focus. If the receiver struggles, go back a step. A new preset or density makes the receiver start over; speed and codes at once can change midway.</p>
+      <p class="hint">All but Steady need full screen and a camera held straight and close. Color needs ft 1.1 or later on the receiver, and night light or other screen tinting turned off. If the receiver struggles, go back a step. A new density makes the receiver start over; everything else can change midway.</p>
       <ul id="tx-files" class="files"></ul>
     </div>
   </section>
