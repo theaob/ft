@@ -28,17 +28,20 @@ offline machine with a webcam receive.
 You can start filming at any moment, look away and come back. Missed codes do not
 need to be shown again; any later ones make up for them.
 
-The sender has three presets, and sliders for anything in between:
+The sender has four presets, and controls for anything in between:
 
-| Preset | Speed | 1 MB takes | Codes | Needs |
-| --- | --- | --- | --- | --- |
-| Steady (default) | about 8 kB/s | 2 min | 1 | any reasonable view |
-| Fast | about 75 kB/s | 14 s | 4 | full screen, camera close and straight |
-| Fastest | about 135 kB/s | 8 s | 4, denser | the same, and a very sharp picture |
+| Preset | Speed | 1 MB takes | Needs |
+| --- | --- | --- | --- |
+| Steady (default) | about 8 kB/s | 2 min | any reasonable view |
+| Fast | about 75 kB/s | 14 s | full screen, camera close and straight |
+| Color | about 150 kB/s | 7 s | the same, and no night light or other screen tint |
+| Color max | about 225 kB/s | 5 s | the same, and a very sharp picture |
 
-These are the speeds if no code is missed. The faster two have been tested with a
-simulated 1080p camera, not yet with real phones, so start with Steady and step
-up. The hard limit is 256 MB after compression.
+These are the speeds if no code is missed and the receiver is quick enough to
+read every one. All but Steady have been tested with a simulated 1080p camera,
+not yet with real phones, so start with Steady and step up. The color presets
+need version 1.1 or later on the receiver. The hard limit is 256 MB after
+compression.
 
 ## What it protects
 
@@ -55,9 +58,15 @@ up. The hard limit is 256 MB after compression.
 The files are packed together, compressed, and cut into blocks. First every
 block is shown once. After that, each code is a random GF(256) combination of the
 blocks in a group of up to 256, so any codes from a group, as many as it has
-blocks, are enough to solve for it. The formats are described at the top of
-[`envelope.js`](src/envelope.js), [`fountain.js`](src/fountain.js) and
-[`packet.js`](src/packet.js).
+blocks, are enough to solve for it.
+
+Color codes are three QR codes drawn on top of each other in red, green and blue
+light. The receiver measures from each picture how the camera has mixed the
+colors, undoes that, and reads the three separately.
+
+The formats are described at the top of
+[`envelope.js`](src/envelope.js), [`fountain.js`](src/fountain.js),
+[`packet.js`](src/packet.js) and [`color.js`](src/color.js).
 
 ## Develop
 

@@ -12,9 +12,10 @@ const DENSITY = [[10, 271], [15, 520], [20, 858], [25, 1273], [30, 1732], [35, 2
 const FPS = [2, 4, 6, 8, 10, 12, 15, 20, 30];
 const CODES = [1, 2, 4];
 const PRESETS = [
-  { id: 'tx-steady', density: DENSITY[2], fps: 10, codes: 1 },
-  { id: 'tx-fast', density: DENSITY[3], fps: 15, codes: 4 },
-  { id: 'tx-fastest', density: DENSITY[5], fps: 15, codes: 4 },
+  { id: 'tx-steady', density: DENSITY[2], fps: 10, codes: 1, color: false },
+  { id: 'tx-fast', density: DENSITY[3], fps: 15, codes: 4, color: false },
+  { id: 'tx-color-fast', density: DENSITY[2], fps: 15, codes: 4, color: true },
+  { id: 'tx-color-max', density: DENSITY[3], fps: 15, codes: 4, color: true },
 ];
 const QUIET = 4;
 const MASK = 2; // Any fixed mask suits compressed data, and choosing one per code is slow.
@@ -49,7 +50,15 @@ const density = setting('tx-density', DENSITY, DENSITY[2], ([, n]) => `${bytes(n
 const fps = setting('tx-fps', FPS, 10, (n) => `${n} per second`, () => describe());
 const codes = setting('tx-codes', CODES, 1, String, () => redraw());
 
-const isActive = (preset) => density() === preset.density && fps() === preset.fps && codes() === preset.codes;
+const color = (on) => {
+  if (on !== undefined) $('tx-color').checked = on;
+  return $('tx-color').checked;
+};
+/** QR codes drawn on top of each other in each place: one per primary colour. */
+const layers = () => (color() ? 3 : 1);
+
+const isActive = (preset) =>
+  density() === preset.density && fps() === preset.fps && codes() === preset.codes && color() === preset.color;
 
 function markPreset() {
   for (const preset of PRESETS) $(preset.id).setAttribute('aria-pressed', isActive(preset));
@@ -61,6 +70,7 @@ function applyPreset(preset) {
   density(preset.density);
   fps(preset.fps);
   codes(preset.codes);
+  color(preset.color);
   markPreset();
   if (restart) encode();
   else redraw();
@@ -68,9 +78,13 @@ function applyPreset(preset) {
 
 export function initSend() {
   for (const preset of PRESETS) {
-    $(preset.id).querySelector('small').textContent = `${bytes(preset.density[1] * preset.codes * preset.fps)}/s`;
+    $(preset.id).querySelector('small').textContent = `${bytes(preset.density[1] * preset.codes * preset.fps * (preset.color ? 3 : 1))}/s`;
     $(preset.id).addEventListener('click', () => applyPreset(preset));
   }
+  $('tx-color').addEventListener('change', () => {
+    markPreset();
+    if (session) redraw();
+  });
   markPreset();
 
   const drop = $('tx-drop');
@@ -164,8 +178,9 @@ function redraw() {
 
 function describe() {
   const { payload, sender } = session;
-  const seconds = sender.blocks / (fps() * codes());
-  const time = sender.blocks <= codes() ? 'one look is enough' : `about ${duration(seconds)} if no code is missed`;
+  const perFrame = codes() * layers();
+  const seconds = sender.blocks / (fps() * perFrame);
+  const time = sender.blocks <= perFrame ? 'one look is enough' : `about ${duration(seconds)} if no code is missed`;
   $('tx-status').textContent = `${bytes(payload.length)} to send, ${time}. Transfer ${formatId(sender.id)}.`;
 }
 
@@ -181,7 +196,8 @@ function tick(now) {
 /** Draw the next packets at one canvas pixel per module; CSS scales it up. */
 function draw() {
   const count = codes();
-  const qrs = Array.from({ length: count }, () =>
+  const depth = layers();
+  const qrs = Array.from({ length: count * depth }, () =>
     QrCode.encodeSegments([QrSegment.makeBytes(session.sender.next())], QrCode.Ecc.LOW, 1, 40, MASK, true),
   );
   const stage = $('tx-stage');
@@ -200,12 +216,15 @@ function draw() {
   }
   const image = new ImageData(width, height);
   const pixels = new Uint32Array(image.data.buffer).fill(0xffffffff);
-  qrs.forEach((qr, i) => {
+  qrs.forEach((qr, n) => {
+    const i = Math.floor(n / depth);
+    // A dark module takes away its layer's light: red, green or blue, or all.
+    const keep = depth === 1 ? 0xff000000 : ~(0xff << (8 * (n % depth)));
     const left = QUIET + (i % cols) * pitch;
     const top = QUIET + Math.floor(i / cols) * pitch;
     for (let y = 0; y < qr.size; y++) {
       for (let x = 0; x < qr.size; x++) {
-        if (qr.getModule(x, y)) pixels[(top + y) * width + left + x] = 0xff000000;
+        if (qr.getModule(x, y)) pixels[(top + y) * width + left + x] &= keep;
       }
     }
   });
