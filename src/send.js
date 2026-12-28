@@ -11,11 +11,17 @@ const { QrCode, QrSegment } = qrcodegen;
 const DENSITY = [[10, 271], [15, 520], [20, 858], [25, 1273], [30, 1732], [35, 2303], [40, 2953]];
 const FPS = [2, 4, 6, 8, 10, 12, 15, 20, 30];
 const CODES = [1, 2, 4];
+const PRESETS = [
+  { id: 'tx-steady', density: DENSITY[2], fps: 10, codes: 1 },
+  { id: 'tx-fast', density: DENSITY[3], fps: 15, codes: 4 },
+  { id: 'tx-fastest', density: DENSITY[5], fps: 15, codes: 4 },
+];
 const QUIET = 4;
 const MASK = 2; // Any fixed mask suits compressed data, and choosing one per code is slow.
 
 let session = null;
 
+/** A slider over a list of options. Returns a function that reads it, or sets it if given an option. */
 const setting = (id, options, initial, label, changed) => {
   const input = $(id);
   Object.assign(input, { min: 0, max: options.length - 1, step: 1, value: options.indexOf(initial) });
@@ -26,17 +32,47 @@ const setting = (id, options, initial, label, changed) => {
   };
   input.addEventListener('input', () => {
     show();
+    markPreset();
     if (session) changed();
   });
   show();
-  return () => options[input.value];
+  return (option) => {
+    if (option !== undefined) {
+      input.value = options.indexOf(option);
+      show();
+    }
+    return options[input.value];
+  };
 };
 
 const density = setting('tx-density', DENSITY, DENSITY[2], ([, n]) => `${bytes(n)} per code`, () => encode());
 const fps = setting('tx-fps', FPS, 10, (n) => `${n} per second`, () => describe());
 const codes = setting('tx-codes', CODES, 1, String, () => redraw());
 
+const isActive = (preset) => density() === preset.density && fps() === preset.fps && codes() === preset.codes;
+
+function markPreset() {
+  for (const preset of PRESETS) $(preset.id).setAttribute('aria-pressed', isActive(preset));
+}
+
+function applyPreset(preset) {
+  if (isActive(preset)) return;
+  const restart = density() !== preset.density;
+  density(preset.density);
+  fps(preset.fps);
+  codes(preset.codes);
+  markPreset();
+  if (restart) encode();
+  else redraw();
+}
+
 export function initSend() {
+  for (const preset of PRESETS) {
+    $(preset.id).querySelector('small').textContent = `${bytes(preset.density[1] * preset.codes * preset.fps)}/s`;
+    $(preset.id).addEventListener('click', () => applyPreset(preset));
+  }
+  markPreset();
+
   const drop = $('tx-drop');
   $('tx-input').addEventListener('change', (e) => {
     const files = [...e.target.files];

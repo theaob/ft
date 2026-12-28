@@ -24,18 +24,23 @@ const watch = (p, problems) => {
   p.on('request', (r) => /^(https?|wss?):/.test(r.url()) && problems.push(`network request: ${r.url()}`));
 };
 
-async function transfer({ name, from = 'web/index.html#send', to = 'web/index.html', size, codes = 0, density = 2, seconds, effect }) {
+async function transfer({ name, from = 'web/index.html#send', to = 'web/index.html', size, preset, codes = 0, density = 2, viewport = { width: 1280, height: 720 }, seconds, effect }) {
   const problems = [];
   const data = randomBytes(size);
   const film = join(dir, `${name}.mjpeg`);
 
   const sender = await chromium.launch();
-  const tx = await sender.newPage({ viewport: { width: 1280, height: 720 } });
+  const tx = await sender.newPage({ viewport });
   watch(tx, problems);
   await tx.goto(dist(from));
   await tx.setInputFiles('#tx-input', { name: 'secret plans.bin', mimeType: 'application/octet-stream', buffer: data });
-  await tx.locator('#tx-codes').fill(String(codes));
-  await tx.locator('#tx-density').fill(String(density));
+  if (preset) {
+    await tx.click(preset);
+    assert.equal(await tx.getAttribute(preset, 'aria-pressed'), 'true');
+  } else {
+    await tx.locator('#tx-codes').fill(String(codes));
+    await tx.locator('#tx-density').fill(String(density));
+  }
   if (shots) await tx.screenshot({ path: join(shots, `${name}-send.png`), fullPage: true });
   await tx.locator('#tx-stage').evaluate((el, effect) => {
     el.classList.add('full');
@@ -87,6 +92,22 @@ try {
       density: 1,
       seconds: 10,
       effect: 'transform: rotate(-3deg) scale(.9); filter: blur(.6px) contrast(.7);',
+    }),
+    transfer({
+      name: 'fast',
+      preset: '#tx-fast',
+      viewport: { width: 1920, height: 1080 },
+      size: 100_000,
+      seconds: 8,
+      effect: 'transform: rotate(1deg) scale(.95); filter: blur(.7px) contrast(.8);',
+    }),
+    transfer({
+      name: 'fastest',
+      preset: '#tx-fastest',
+      viewport: { width: 1920, height: 1080 },
+      size: 150_000,
+      seconds: 8,
+      effect: 'transform: rotate(1deg) scale(.95); filter: blur(.7px) contrast(.8);',
     }),
   ]);
 } finally {

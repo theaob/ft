@@ -80,12 +80,17 @@
         <button id="tx-stop">Send something else</button>
       </div>
       <p id="tx-hint" class="hint"></p>
+      <div class="presets" role="group" aria-label="Speed preset">
+        <button id="tx-steady">Steady <small></small></button>
+        <button id="tx-fast">Fast <small></small></button>
+        <button id="tx-fastest">Fastest <small></small></button>
+      </div>
       <div class="controls">
         <label>Speed <output id="tx-fps-out"></output><input type="range" id="tx-fps"></label>
         <label>Density <output id="tx-density-out"></output><input type="range" id="tx-density"></label>
         <label>Codes at once <output id="tx-codes-out"></output><input type="range" id="tx-codes"></label>
       </div>
-      <p class="hint">If the receiver struggles, lower the density first, then the speed. Changing the density makes the receiver start over; speed and codes at once can change midway.</p>
+      <p class="hint">The faster presets need full screen, a camera held straight and close, and sharp focus. If the receiver struggles, go back a step. A new preset or density makes the receiver start over; speed and codes at once can change midway.</p>
       <ul id="tx-files" class="files"></ul>
     </div>
   </section>

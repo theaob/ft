@@ -28,10 +28,17 @@ offline machine with a webcam receive.
 You can start filming at any moment, look away and come back. Missed codes do not
 need to be shown again; any later ones make up for them.
 
-The default settings move about 8 kB per second. For more, raise the density,
-speed or codes at once until the receiver stops keeping up, then step back. A
-bigger, brighter screen and a steady hand help most. This suits documents,
-keys and source code; 1 MB takes about two minutes, and 256 MB is the hard limit.
+The sender has three presets, and sliders for anything in between:
+
+| Preset | Speed | 1 MB takes | Codes | Needs |
+| --- | --- | --- | --- | --- |
+| Steady (default) | about 8 kB/s | 2 min | 1 | any reasonable view |
+| Fast | about 75 kB/s | 14 s | 4 | full screen, camera close and straight |
+| Fastest | about 135 kB/s | 8 s | 4, denser | the same, and a very sharp picture |
+
+These are the speeds if no code is missed. The faster two have been tested with a
+simulated 1080p camera, not yet with real phones, so start with Steady and step
+up. The hard limit is 256 MB after compression.
 
 ## What it protects
 
